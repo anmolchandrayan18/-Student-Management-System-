@@ -1,0 +1,120 @@
+#include <iostream>
+#include <fstream>
+using namespace std;
+
+class Student {
+    int roll;
+    char name[50];
+    float marks;
+
+public:
+    void input() {
+        cout << "Enter Roll Number: ";
+        cin >> roll;
+        cout << "Enter Name: ";
+        cin >> name;
+        cout << "Enter Marks: ";
+        cin >> marks;
+    }
+
+    void display() {
+        cout << "\nRoll Number: " << roll;
+        cout << "\nName: " << name;
+        cout << "\nMarks: " << marks << endl;
+    }
+
+    int getRoll() {
+        return roll;
+    }
+};
+
+void addStudent() {
+    Student s;
+    ofstream file("students.dat", ios::binary | ios::app);
+
+    s.input();
+    file.write((char*)&s, sizeof(s));
+
+    file.close();
+    cout << "Student record added successfully!\n";
+}
+
+void displayStudents() {
+    Student s;
+    ifstream file("students.dat", ios::binary);
+
+    if (!file) {
+        cout << "File not found!\n";
+        return;
+    }
+
+    while (file.read((char*)&s, sizeof(s))) {
+        s.display();
+        cout << "----------------------\n";
+    }
+
+    file.close();
+}
+
+void searchStudent() {
+    Student s;
+    int roll;
+    bool found = false;
+
+    cout << "Enter roll number to search: ";
+    cin >> roll;
+
+    ifstream file("students.dat", ios::binary);
+
+    while (file.read((char*)&s, sizeof(s))) {
+        if (s.getRoll() == roll) {
+            cout << "\nStudent Found:\n";
+            s.display();
+            found = true;
+            break;
+        }
+    }
+
+    if (!found)
+        cout << "Student not found!\n";
+
+    file.close();
+}
+
+int main() {
+    int choice;
+
+    do {
+        cout << "\n====== Student Management System ======\n";
+        cout << "1. Add Student\n";
+        cout << "2. Display All Students\n";
+        cout << "3. Search Student\n";
+        cout << "4. Exit\n";
+        cout << "Enter choice: ";
+        cin >> choice;
+
+        switch (choice) {
+            case 1:
+                addStudent();
+                break;
+
+            case 2:
+                displayStudents();
+                break;
+
+            case 3:
+                searchStudent();
+                break;
+
+            case 4:
+                cout << "Exiting program...\n";
+                break;
+
+            default:
+                cout << "Invalid choice!\n";
+        }
+
+    } while (choice != 4);
+
+    return 0;
+}
